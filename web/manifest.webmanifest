@@ -1,0 +1,19 @@
+{
+  "name": "RoomCraft — Home Planning Studio",
+  "short_name": "RoomCraft",
+  "description": "Design rooms in 2D Plan, Styled, and Isometric 3D on mobile and the web.",
+  "start_url": "./index.html#home",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f7f5f0",
+  "theme_color": "#b75c30",
+  "icons": [
+    {
+      "src": "images/logo.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
+}

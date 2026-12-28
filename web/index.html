@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>RoomCraft — Home Planning Website &amp; Web Studio</title>
+  <meta name="description" content="Design rooms in 2D Plan, Styled, and Isometric 3D right in your browser with RoomCraft.">
+  <meta name="theme-color" content="#b75c30">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="RoomCraft">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="images/logo.jpg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" id="brandHome" href="#site">
+        <img src="images/logo.jpg" alt="RoomCraft logo">
+        <span>RoomCraft</span>
+      </a>
+      <nav class="nav-links" aria-label="Main navigation">
+        <button class="nav-btn" data-route="site">Website</button>
+        <button class="nav-btn" data-scroll="previewSection">Live Demo</button>
+        <button class="nav-btn" data-scroll="featuresSection">Features</button>
+        <button class="nav-btn" data-scroll="pricingSection">Pricing</button>
+        <button class="nav-btn" data-scroll="faqSection">FAQ</button>
+        <button class="nav-btn" data-route="home">Workspace</button>
+      </nav>
+      <div class="nav-actions">
+        <button class="icon-btn" id="openPaletteBtn" data-tooltip="Command palette (Ctrl+K)" aria-label="Open command palette">⌘K</button>
+        <button class="btn btn-primary hide-xs" id="topLaunchBtn">Launch App</button>
+        <button class="icon-btn mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle navigation menu" aria-expanded="false">☰</button>
+      </div>
+    </div>
+    <div id="mobileNavDrawer" class="mobile-drawer hidden" aria-label="Mobile navigation">
+      <button class="mobile-nav-item" data-route="site">Website Overview</button>
+      <button class="mobile-nav-item" data-scroll="previewSection">Live Studio Demo</button>
+      <button class="mobile-nav-item" data-scroll="featuresSection">Features</button>
+      <button class="mobile-nav-item" data-scroll="pricingSection">Pricing &amp; Regions</button>
+      <button class="mobile-nav-item" data-scroll="faqSection">FAQ</button>
+      <hr class="drawer-divider">
+      <button class="mobile-nav-item" data-route="home">Open Workspace</button>
+      <button class="mobile-nav-item" data-route="ideas">Design Ideas Archive</button>
+      <button class="mobile-nav-item" data-route="security">Trust &amp; Security Center</button>
+      <button class="mobile-nav-item" data-route="profile">Profile &amp; Limits</button>
+    </div>
+  </header>
+
+  <!-- Marketing Website View -->
+  <main id="viewSite">
+    <section class="container hero">
+      <div>
+        <span class="pill-badge">New · Web Studio &amp; Android Companion</span>
+        <h1>Shape calm, sunlit rooms before you move a single chair.</h1>
+        <p class="lead">RoomCraft brings architectural 2D blueprints, warm textured layouts, and isometric 3D previews together across Android and the web — with autosaved drafts, multi-currency budgets, and privacy built in.</p>
+        <div class="hero-ctas">
+          <button class="btn btn-primary" id="heroLaunchBtn">Open Web Studio</button>
+          <button class="btn btn-outline" data-scroll="previewSection">Try Live Demo</button>
+          <button class="btn btn-ghost" id="heroTourBtn">Take Quick Tour</button>
+        </div>
+        <div class="hero-metrics">
+          <div>
+            <strong>3 Views</strong>
+            <span>Plan · Styled · Iso 3D</span>
+          </div>
+          <div>
+            <strong>7 Regions</strong>
+            <span>Live currency &amp; dates</span>
+          </div>
+          <div>
+            <strong>Privacy-First</strong>
+            <span>Signed links &amp; audit chain</span>
+          </div>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <img src="images/hero-studio.jpg" alt="Sunlit architectural floor plan cutaway created in RoomCraft">
+        <div class="hero-float-badge">
+          <div class="eyebrow">Live Workspace</div>
+          <strong>Open-Plan Loft · 40.0 m²</strong>
+          <div class="project-sub">Switch views or edit every piece in browser</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Interactive Floor Plan Preview -->
+    <section class="container section" id="previewSection">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">Interactive Preview</span>
+          <h2>Test the studio right here</h2>
+          <p class="section-sub">Toggle between architectural 2D Plan, warm Styled rendering, and extruded Isometric 3D.</p>
+        </div>
+        <div class="segmented" id="heroPreviewModes" role="tablist" aria-label="Preview view mode">
+          <button data-pmode="PLAN">Plan</button>
+          <button data-pmode="STYLED" class="active">Styled</button>
+          <button data-pmode="ISOMETRIC">Iso 3D</button>
+        </div>
+      </div>
+
+      <div class="live-preview-shell">
+        <div class="live-preview-canvas-wrap">
+          <canvas id="sitePreviewCanvas" width="900" height="440"></canvas>
+        </div>
+        <div class="live-preview-meta">
+          <div>
+            <span class="eyebrow" id="sitePreviewTag">JAPANDI · LIVING</span>
+            <h3 id="sitePreviewTitle" style="font-size:24px; margin-top:4px;">Arched Limewash Lounge</h3>
+            <p class="project-sub" id="sitePreviewDesc" style="margin-top:6px;">Low linen sofa, sculpted oak table &amp; arched daylight</p>
+          </div>
+          <div class="chip-row" id="sitePreviewPresets" style="margin-bottom:0;"></div>
+          <div class="preview-footer-row">
+            <div>
+              <div class="stat-label">Estimated Budget</div>
+              <strong class="preview-price" id="sitePreviewBudget">$3,850</strong>
+            </div>
+            <button class="btn btn-primary" id="sitePreviewEditBtn">Edit in Full Studio →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- How It Works -->
+    <section class="container section">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">How It Works</span>
+          <h2>From empty floor plan to shareable design</h2>
+        </div>
+      </div>
+      <div class="steps-grid">
+        <article class="step-card">
+          <span class="step-num mono">01</span>
+          <h3>Measure &amp; pick a mood</h3>
+          <p>Start with the 3-step room wizard or a curated blueprint. Set metric or imperial dimensions and choose Japandi, Nordic, Organic, Terracotta, or Mid-Century finishes.</p>
+        </article>
+        <article class="step-card">
+          <span class="step-num mono">02</span>
+          <h3>Arrange in three views</h3>
+          <p>Drag furniture with snap-to-grid precision, rotate, resize, and recolor pieces while toggling between 2D Plan, Styled, and Isometric 3D — every draft autosaves locally.</p>
+        </article>
+        <article class="step-card">
+          <span class="step-num mono">03</span>
+          <h3>Share with confidence</h3>
+          <p>Generate expiring 60-minute signed links, check link safety on the approved HTTPS list, and review every action inside an append-only hash-chained log.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Capabilities Bento Grid -->
+    <section class="container section" id="featuresSection">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">Capabilities</span>
+          <h2>Crafted for designers, homeowners, and teams</h2>
+        </div>
+      </div>
+      <div class="bento-grid">
+        <article class="bento-card wide">
+          <div class="bento-icon">⊞</div>
+          <h3>Interactive Floor Plan Canvas</h3>
+          <p>Switch seamlessly between architectural 2D Plan, textured Styled layouts, and tilted Isometric 3D. Drag pieces with snap-to-grid precision, rotate, scale, recolor, undo/redo, and autosave drafts automatically.</p>
+        </article>
+        <article class="bento-card">
+          <div class="bento-icon sage">⛨</div>
+          <h3>Security Center</h3>
+          <p>Expiring HMAC-signed share links, approved HTTPS link checks, account quotas, and an append-only SHA-256 hash-chained activity log.</p>
+        </article>
+        <article class="bento-card">
+          <div class="bento-icon">⌘</div>
+          <h3>Power-User Speed</h3>
+          <p>Jump anywhere with Ctrl+K, filter rooms by style or archive state, apply bulk actions, and complete room creation in a 3-step wizard.</p>
+        </article>
+        <article class="bento-card">
+          <div class="bento-icon sage">🌍</div>
+          <h3>Global Formatting</h3>
+          <p>Preview budgets and dates automatically in USD, GBP, EUR, INR, JPY, CAD, or AUD alongside metric and imperial floor dimensions.</p>
+        </article>
+        <article class="bento-card">
+          <div class="bento-icon">↻</div>
+          <h3>Reliability Controls</h3>
+          <p>Per-account limits, coalesced reads to avoid request spikes, prioritized job queues, live event streaming, and automatic 90-day archiving.</p>
+        </article>
+        <article class="bento-card wide">
+          <div class="bento-icon sage">✦</div>
+          <h3>One Design System on Mobile &amp; Web</h3>
+          <p>Warm plaster neutrals, terracotta accents, sage greens, and Playfair Display typography match your RoomCraft Android app screen for screen.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Curated Archive Showcase -->
+    <section class="container section">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">Curated Archive</span>
+          <h2>Start from an editorial blueprint</h2>
+        </div>
+        <button class="btn btn-outline" data-route="ideas">Browse All Ideas</button>
+      </div>
+      <div class="showcase-grid" id="siteShowcaseGrid"></div>
+    </section>
+
+    <!-- Android & Web Platform Comparison -->
+    <section class="container section">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">Everywhere You Plan</span>
+          <h2>Built for desktop browsers and Android</h2>
+        </div>
+      </div>
+      <div class="platform-grid">
+        <article class="platform-card">
+          <span class="eyebrow">Browser Companion</span>
+          <h3>RoomCraft Web Studio</h3>
+          <p class="project-sub" style="font-size:14px;">Open instantly in Chrome, Safari, Edge, or Firefox with zero installation.</p>
+          <ul class="check-list">
+            <li>Full mouse &amp; touch drag-and-drop canvas</li>
+            <li>Keyboard Ctrl+K / Cmd+K command palette</li>
+            <li>Instant 2D Plan, Styled &amp; Iso 3D preview</li>
+            <li>Autosaved browser drafts &amp; static hosting ready</li>
+          </ul>
+          <button class="btn btn-primary" data-route="home">Open Web Studio</button>
+        </article>
+        <article class="platform-card tinted">
+          <span class="eyebrow" style="color:var(--secondary);">Native Mobile App</span>
+          <h3>RoomCraft for Android</h3>
+          <p class="project-sub" style="font-size:14px;">Designed with Jetpack Compose and Material 3 for on-site walkthroughs.</p>
+          <ul class="check-list">
+            <li>Google Sign-In with Credential Manager</li>
+            <li>Protected room notes &amp; active session management</li>
+            <li>Deep links (<span class="mono">roomcraft://</span>) to every room</li>
+            <li>Offline draft recovery &amp; built-in web preview</li>
+          </ul>
+          <button class="btn btn-outline" data-scroll="earlyAccessSection">Get Release Updates</button>
+        </article>
+      </div>
+    </section>
+
+    <!-- Pricing with live region/currency & billing toggle -->
+    <section class="container section" id="pricingSection">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">Simple Plans</span>
+          <h2>Plan your home at your own pace</h2>
+          <p class="section-sub">Prices adapt automatically to your selected country &amp; currency.</p>
+        </div>
+        <div class="pricing-controls">
+          <select class="select" id="siteCountrySelect" aria-label="Select country and currency" style="width:auto; min-width:155px;"></select>
+          <div class="segmented" role="tablist" aria-label="Billing cycle">
+            <button id="billingMonthlyBtn" class="active">Monthly</button>
+            <button id="billingYearlyBtn">Yearly (-20%)</button>
+          </div>
+        </div>
+      </div>
+      <div class="pricing-grid" id="pricingGrid"></div>
+    </section>
+
+    <!-- Testimonials -->
+    <section class="container section">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">Stories</span>
+          <h2>Trusted by thoughtful renovators</h2>
+        </div>
+      </div>
+      <div class="steps-grid">
+        <article class="quote-card">
+          <p>“We re-planned our entire living room in twenty minutes before buying a sofa. Seeing the isometric 3D view saved us from ordering a table that was too wide.”</p>
+          <div class="quote-author">
+            <strong>Maya Patel</strong>
+            <span>Homeowner · London</span>
+          </div>
+        </article>
+        <article class="quote-card">
+          <p>“Ctrl+K, quick unit switching between m² and ft², and clean architectural blueprints make client walk-throughs calm and effortless.”</p>
+          <div class="quote-author">
+            <strong>Daniel Okafor</strong>
+            <span>Interior Stylist · Toronto</span>
+          </div>
+        </article>
+        <article class="quote-card">
+          <p>“Expiring signed share links and private notes let me collaborate with contractors without leaving project details open forever.”</p>
+          <div class="quote-author">
+            <strong>Hana Takahashi</strong>
+            <span>Architect · Tokyo</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- FAQ Accordion -->
+    <section class="container section" id="faqSection">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">FAQ</span>
+          <h2>Common questions</h2>
+        </div>
+      </div>
+      <div class="faq-list">
+        <details class="faq-item" open>
+          <summary>Can I use the RoomCraft Web Studio without creating an account?</summary>
+          <p>Yes. The Web Studio saves your rooms, drafts, unit settings, and activity log directly in your browser so you can start planning immediately with zero sign-up required.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Does the web studio sync automatically with the Android app?</summary>
+          <p>The Android app uses Google Sign-In and cloud storage. This standalone web bundle currently keeps data local to the browser; once you add your web Firebase configuration, both can share the same cloud workspace.</p>
+        </details>
+        <details class="faq-item">
+          <summary>How do expiring share links work?</summary>
+          <p>When you click Share Link inside the studio, RoomCraft creates a signed URL valid for 60 minutes. You can verify both approved HTTPS links and RoomCraft signed links in the Trust Center.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Where can I host this website?</summary>
+          <p>The web/ folder is a zero-build static site with local fonts and images. You can deploy it straight to Firebase Hosting, Netlify, Vercel, or GitHub Pages in minutes.</p>
+        </details>
+      </div>
+    </section>
+
+    <!-- Early Access / Newsletter -->
+    <section class="container section" id="earlyAccessSection">
+      <div class="cta-band">
+        <div>
+          <span class="eyebrow" style="color:#e9b396;">Ready to design?</span>
+          <h2 style="font-size:clamp(1.6rem,3vw,2.3rem); margin-top:6px;">Start planning your space today</h2>
+          <p>Launch the interactive studio right now, or save your email locally to track RoomCraft Web updates while connecting your hosting provider.</p>
+          <form id="newsletterForm" class="newsletter-form" novalidate>
+            <input type="email" id="newsletterEmail" class="input newsletter-input" placeholder="you@studio.com" aria-label="Email address for updates">
+            <button type="submit" class="btn btn-primary">Notify Me</button>
+          </form>
+          <div id="newsletterStatus" class="project-sub" style="color:rgba(255,255,255,0.82); margin-top:8px;"></div>
+        </div>
+        <button class="btn btn-outline" id="ctaLaunchBtn" style="background:#fff; color:var(--ink);">Open Web Studio →</button>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div>
+            <div class="brand" style="margin-bottom:10px;">
+              <img src="images/logo.jpg" alt="RoomCraft logo">
+              <span>RoomCraft</span>
+            </div>
+            <p class="project-sub" style="max-width:260px; font-size:13px;">Calm, architectural home planning across 2D blueprints, warm textured layouts, and isometric 3D on Android and the web.</p>
+          </div>
+          <div>
+            <h4>Product</h4>
+            <button class="footer-link" data-scroll="previewSection">Live Demo</button>
+            <button class="footer-link" data-scroll="featuresSection">Features</button>
+            <button class="footer-link" data-scroll="pricingSection">Pricing</button>
+            <button class="footer-link" data-route="ideas">Design Archive</button>
+          </div>
+          <div>
+            <h4>Workspace</h4>
+            <button class="footer-link" data-route="home">Open Web Studio</button>
+            <button class="footer-link" data-route="create">3-Step Room Wizard</button>
+            <button class="footer-link" data-route="palette">Command Palette</button>
+            <button class="footer-link" data-route="profile">Region &amp; Limits</button>
+          </div>
+          <div>
+            <h4>Trust &amp; Hosting</h4>
+            <button class="footer-link" data-route="security">Security Center</button>
+            <button class="footer-link" data-scroll="faqSection">FAQ</button>
+            <button class="footer-link" data-scroll="earlyAccessSection">Release Updates</button>
+            <span class="project-sub mono" id="footerLocaleBadge" style="display:block; margin-top:8px;">US · USD</span>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <div>© 2026 RoomCraft · Home Planning Website &amp; Companion Web Application</div>
+          <div>Built with local assets · Zero-build static bundle</div>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <!-- Web Application Shell -->
+  <section id="viewApp" class="app-shell hidden">
+    <!-- Home Dashboard -->
+    <div id="tabHome">
+      <div class="app-header">
+        <div>
+          <span class="eyebrow">Web Studio Workspace</span>
+          <h2 id="homeGreeting">Hello, Designer</h2>
+        </div>
+        <div class="nav-actions">
+          <button class="btn btn-outline" id="homeUnitBtn" data-tooltip="Toggle metric / imperial">m²</button>
+          <button class="btn btn-outline" id="bulkToggleBtn" data-tooltip="Select multiple layouts">Select</button>
+          <button class="btn btn-primary" id="newRoomBtn">+ New Room</button>
+        </div>
+      </div>
+
+      <div id="restoreDraftBanner" class="banner hidden">
+        <div>
+          <strong>Unsaved draft found</strong>
+          <div class="project-sub" id="restoreDraftLabel">Recovered Room</div>
+        </div>
+        <div class="nav-actions">
+          <button class="btn btn-ghost" id="discardDraftBtn">Discard</button>
+          <button class="btn btn-secondary" id="restoreDraftBtn">Restore</button>
+        </div>
+      </div>
+
+      <div class="metrics-row" id="summaryMetrics"></div>
+
+      <div class="search-row">
+        <input class="input" id="homeSearchInput" placeholder="Search layouts by name, room type, or style…" style="flex:1; min-width:220px;">
+        <button class="btn btn-outline" id="homePaletteBtn" data-tooltip="Search actions & jump anywhere">⌘K Commands</button>
+      </div>
+
+      <div class="chip-row" id="homeFilterChips"></div>
+
+      <div id="bulkActionBar" class="bulk-bar hidden">
+        <strong id="bulkCountLabel">0 selected</strong>
+        <div class="nav-actions">
+          <button class="btn btn-outline" id="bulkStarBtn">★ Star</button>
+          <button class="btn btn-outline" id="bulkArchiveBtn">Archive</button>
+          <button class="btn btn-danger" id="bulkDeleteBtn">Delete</button>
+        </div>
+      </div>
+
+      <div class="projects-grid" id="projectsGrid"></div>
+    </div>
+
+    <!-- Interactive Floor Plan Studio -->
+    <div id="tabStudio" class="hidden">
+      <div class="app-header">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <button class="icon-btn" id="studioBackBtn" data-tooltip="Back to Workspace" aria-label="Back">←</button>
+          <div>
+            <h2 id="studioTitle" style="font-size:24px;">Sunlit Living Room</h2>
+            <div class="project-sub" id="studioSubtitle">Living · Est. $3,850</div>
+          </div>
+        </div>
+        <div class="nav-actions">
+          <button class="icon-btn" id="undoBtn" data-tooltip="Undo" aria-label="Undo">↶</button>
+          <button class="icon-btn" id="redoBtn" data-tooltip="Redo" aria-label="Redo">↷</button>
+          <button class="btn btn-outline" id="shareSignedBtn" data-tooltip="Create 60-minute signed link">Share Link</button>
+          <button class="btn btn-primary" id="saveStudioBtn">Save</button>
+        </div>
+      </div>
+
+      <div class="studio-layout">
+        <div class="studio-canvas-card">
+          <div class="studio-toolbar">
+            <div class="segmented" role="tablist" aria-label="View mode">
+              <button data-mode="PLAN">Plan</button>
+              <button data-mode="STYLED" class="active">Styled</button>
+              <button data-mode="ISOMETRIC">Iso 3D</button>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span class="project-sub mono" id="studioDimBadge">5.4 × 4.2 m</span>
+              <button class="chip active" id="snapToggleBtn" data-tooltip="Snap pieces to 0.25m grid">Snap: On</button>
+            </div>
+          </div>
+          <canvas id="studioCanvas" width="900" height="520"></canvas>
+        </div>
+
+        <aside class="studio-panel">
+          <div id="selectedPieceBox" class="hidden" style="display:flex; flex-direction:column; gap:10px; padding-bottom:12px; border-bottom:1px solid var(--border);">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong id="selectedPieceLabel">Sofa</strong>
+              <button class="btn btn-ghost" id="deselectPieceBtn">Done</button>
+            </div>
+            <div class="project-sub" id="selectedPieceDims"></div>
+            <div class="nav-actions" style="flex-wrap:wrap;">
+              <button class="icon-btn" id="shrinkPieceBtn" data-tooltip="Shrink piece">−</button>
+              <button class="icon-btn" id="enlargePieceBtn" data-tooltip="Enlarge piece">+</button>
+              <button class="icon-btn" id="rotatePieceBtn" data-tooltip="Rotate 45°">↻</button>
+              <button class="icon-btn" id="duplicatePieceBtn" data-tooltip="Duplicate piece">⧉</button>
+              <button class="icon-btn danger" id="deletePieceBtn" data-tooltip="Remove piece">✕</button>
+            </div>
+            <div class="swatch-row" id="pieceSwatches"></div>
+          </div>
+
+          <div>
+            <span class="eyebrow">Add Furniture</span>
+            <div class="catalog-grid" id="catalogGrid" style="margin-top:8px;"></div>
+          </div>
+
+          <div>
+            <button class="disclosure-toggle" id="studioAdvancedToggle">
+              <span>Advanced Options</span>
+              <span id="studioAdvancedArrow">▾</span>
+            </button>
+            <div id="studioAdvancedBody" class="hidden" style="margin-top:10px; display:flex; flex-direction:column; gap:10px;">
+              <label class="project-sub">Wall Paint
+                <div class="swatch-row" id="wallSwatches" style="margin-top:6px;"></div>
+              </label>
+              <label class="project-sub">Room Notes (saved privately)
+                <textarea class="textarea" id="studioNotesInput" rows="3" maxlength="600" placeholder="Lighting, materials, budget goals…" style="margin-top:4px;"></textarea>
+              </label>
+              <button class="btn btn-outline" id="toggleStudioArchiveBtn">Archive Layout</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <!-- Ideas Archive -->
+    <div id="tabIdeas" class="hidden">
+      <div class="app-header">
+        <div>
+          <span class="eyebrow">Interior Archive</span>
+          <h2>Design Ideas</h2>
+        </div>
+        <div class="segmented">
+          <button id="ideasCuratedTab" class="active">Curated</button>
+          <button id="ideasSavedTab">Saved (0)</button>
+        </div>
+      </div>
+      <div class="chip-row" id="ideasFilterChips"></div>
+      <div class="showcase-grid" id="ideasGrid" style="grid-template-columns:repeat(auto-fill,minmax(270px,1fr));"></div>
+    </div>
+
+    <!-- Security & Reliability Center -->
+    <div id="tabSecurity" class="hidden">
+      <div class="app-header">
+        <div>
+          <span class="eyebrow">Security &amp; Reliability</span>
+          <h2>Trust Center</h2>
+        </div>
+        <span class="status-pill ok" id="auditIntegrityPill">✓ Activity Chain Intact</span>
+      </div>
+
+      <div class="panel-grid">
+        <div class="panel-card">
+          <h3>App Safeguards</h3>
+          <div class="project-sub">✓ Private room notes are protected on save</div>
+          <div class="project-sub">✓ Uniform sign-in error message enforced</div>
+          <div class="project-sub">✓ Approved HTTPS-only external link check</div>
+          <div class="project-sub">✓ Signed share links expire in 60 minutes</div>
+          <div class="project-sub">✓ Tamper-evident SHA-256 hash-chained log</div>
+          <p class="project-sub" style="margin-top:6px; font-style:italic;">Edge firewalling, traffic-flood protection, mutual TLS, multi-region hosting, and service discovery run on your cloud server layer outside the browser client.</p>
+        </div>
+
+        <div class="panel-card">
+          <h3>Safe Link &amp; Signed URL Check</h3>
+          <input class="input" id="safeLinkInput" placeholder="Paste https:// link or RoomCraft signed share link…">
+          <div class="nav-actions">
+            <button class="btn btn-primary" id="checkLinkBtn">Verify Link Safety</button>
+            <button class="btn btn-outline" id="generateDemoSignedBtn">Generate Sample Link</button>
+          </div>
+          <div id="safeLinkResult" class="project-sub"></div>
+        </div>
+
+        <div class="panel-card">
+          <h3>Reliability Pools &amp; Stream</h3>
+          <div class="project-sub" id="poolMetricsText">Jobs completed: 0 · Coalesced reads: 0</div>
+          <button class="btn btn-outline" id="archiveStaleBtn">Archive Inactive (&gt;90 Days)</button>
+          <div id="liveEventList" style="display:flex; flex-direction:column; gap:6px; max-height:170px; overflow-y:auto;"></div>
+        </div>
+
+        <div class="panel-card">
+          <h3>Admin Gateway &amp; Sessions</h3>
+          <div class="status-pill bad" id="adminStatusPill">Locked · Server-Managed</div>
+          <div class="list-item">
+            <div>
+              <strong id="currentDeviceName">Web Browser Session</strong>
+              <div class="project-sub" id="currentSessionMeta">Active now</div>
+            </div>
+            <span class="status-pill ok">This device</span>
+          </div>
+          <p class="project-sub">Admin access can only be granted by your server-side administrator directory.</p>
+        </div>
+
+        <div class="panel-card full">
+          <h3>Activity Log (Append-Only)</h3>
+          <div id="auditLogList" style="display:flex; flex-direction:column; gap:8px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Profile & Settings -->
+    <div id="tabProfile" class="hidden">
+      <div class="app-header">
+        <div>
+          <span class="eyebrow">Preferences</span>
+          <h2>Studio Profile</h2>
+        </div>
+        <button class="btn btn-outline" id="replayTourBtn">Replay Onboarding Tour</button>
+      </div>
+      <div class="panel-grid">
+        <div class="panel-card">
+          <h3>Identity &amp; Units</h3>
+          <label class="project-sub">Display Name
+            <input class="input" id="profileNameInput" maxlength="80" style="margin-top:4px;">
+          </label>
+          <div class="chip-row" style="margin-top:6px;">
+            <button class="chip" id="unitMetricChip">Metric (m / m²)</button>
+            <button class="chip" id="unitImperialChip">Imperial (ft / ft²)</button>
+          </div>
+          <button class="btn btn-primary" id="saveProfileBtn">Save Preferences</button>
+        </div>
+
+        <div class="panel-card">
+          <h3>Country, Currency &amp; Dates</h3>
+          <div class="chip-row" id="countryChips"></div>
+          <div class="project-sub" id="localePreviewText"></div>
+        </div>
+
+        <div class="panel-card full">
+          <h3>Account Limits</h3>
+          <div id="quotaBarsContainer" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:16px;"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3-Step Create Room Wizard Modal -->
+  <div id="createModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="createModalTitle">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <h3 id="createModalTitle" style="font-size:24px;">New Room Layout</h3>
+          <div class="project-sub" id="wizardStepSubtitle">Step 1 of 3 · Basics (autosaved)</div>
+        </div>
+        <button class="icon-btn" id="closeCreateModalBtn" aria-label="Close">✕</button>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="wizardProgressBar" style="width:33%;"></div></div>
+      <div id="wizardBody" style="display:flex; flex-direction:column; gap:12px;"></div>
+      <div style="display:flex; justify-content:space-between; gap:10px; margin-top:6px;">
+        <button class="btn btn-outline" id="wizardBackBtn">Back</button>
+        <button class="btn btn-primary" id="wizardNextBtn">Next</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ctrl+K Command Palette -->
+  <div id="paletteModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal" style="align-self:flex-start; margin-top:60px;">
+      <div style="display:flex; gap:8px;">
+        <input class="input" id="paletteSearchInput" placeholder="Jump to any screen, room, or action…">
+        <button class="icon-btn" id="closePaletteBtn" aria-label="Close">✕</button>
+      </div>
+      <div class="project-sub">TIP: Press Ctrl+K (or Cmd+K) anywhere to toggle this menu.</div>
+      <div id="paletteList" style="display:flex; flex-direction:column; gap:6px; max-height:360px; overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <!-- Onboarding Tour -->
+  <div id="tourModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span class="eyebrow" id="tourBadge">STUDIO · 1/4</span>
+        <button class="btn btn-ghost" id="tourSkipBtn">Skip</button>
+      </div>
+      <h3 id="tourTitle" style="font-size:26px;">Welcome to RoomCraft Web</h3>
+      <p id="tourBody" class="project-sub" style="font-size:15px;"></p>
+      <div style="display:flex; justify-content:space-between; gap:10px; margin-top:8px;">
+        <button class="btn btn-outline" id="tourBackBtn">Back</button>
+        <button class="btn btn-primary" id="tourNextBtn">Next</button>
+      </div>
+    </div>
+  </div>
+
+  <nav id="mobileBottomNav" class="mobile-bottom-nav hidden" aria-label="Mobile app navigation">
+    <button class="mb-nav-btn" data-route="home"><span aria-hidden="true">⌂</span><span>Home</span></button>
+    <button class="mb-nav-btn" data-route="ideas"><span aria-hidden="true">⊞</span><span>Ideas</span></button>
+    <button class="mb-nav-btn" data-route="security"><span aria-hidden="true">⛨</span><span>Trust</span></button>
+    <button class="mb-nav-btn" data-route="profile"><span aria-hidden="true">◎</span><span>Profile</span></button>
+    <button class="mb-nav-btn" data-route="site"><span aria-hidden="true">✦</span><span>Site</span></button>
+  </nav>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,147 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user studio profile and measurement unit preferences.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID owning this profile." },
+        "displayName": { "type": "string", "description": "Display name shown inside RoomCraft." },
+        "unitSystem": { "type": "string", "enum": ["METRIC", "IMPERIAL"], "description": "Preferred measurement unit." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server creation timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server update timestamp." }
+      },
+      "required": ["userId", "displayName", "unitSystem", "createdAt", "updatedAt"]
+    },
+    "RoomProject": {
+      "title": "RoomProject",
+      "description": "An interactive room layout and interior design project authored by a user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "roomType": { "type": "string", "enum": ["LIVING", "BEDROOM", "KITCHEN", "DINING", "OFFICE", "STUDIO"] },
+        "stylePreset": { "type": "string", "enum": ["JAPANDI", "ORGANIC_MODERN", "SCANDINAVIAN", "TERRACOTTA_WARM", "MID_CENTURY"] },
+        "widthMeters": { "type": "number" },
+        "lengthMeters": { "type": "number" },
+        "floorFinish": { "type": "string", "enum": ["LIGHT_OAK", "HERRINGBONE", "TERRACOTTA_TILE", "TRAVERTINE", "CONCRETE", "WALNUT"] },
+        "wallHex": { "type": "string" },
+        "heroKey": { "type": "string", "enum": ["STUDIO", "LIVING", "KITCHEN", "BEDROOM"] },
+        "budgetEstimateUsd": { "type": "integer" },
+        "favorite": { "type": "boolean" },
+        "archived": { "type": "boolean", "description": "Optional auto/manual archive flag." },
+        "notes": { "type": "string", "description": "Optional encrypted (AES-256-GCM enc:v1:...) or legacy plaintext note." },
+        "furniture": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "name", "roomType", "stylePreset", "widthMeters", "lengthMeters",
+        "floorFinish", "wallHex", "heroKey", "budgetEstimateUsd", "favorite",
+        "furniture", "createdAt", "updatedAt"
+      ]
+    },
+    "SavedIdea": {
+      "title": "SavedIdea",
+      "description": "A bookmarked interior design inspiration board and color palette.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "category": { "type": "string", "enum": ["LIVING", "KITCHEN", "BEDROOM", "OFFICE", "DINING", "STUDIO"] },
+        "styleTag": { "type": "string" },
+        "heroKey": { "type": "string", "enum": ["STUDIO", "LIVING", "KITCHEN", "BEDROOM"] },
+        "paletteHexes": { "type": "array" },
+        "note": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "category", "styleTag", "heroKey", "paletteHexes", "createdAt", "updatedAt"]
+    },
+    "DeviceSession": {
+      "title": "DeviceSession",
+      "description": "Signed-in device record for session visibility and remote revocation.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "deviceName": { "type": "string" },
+        "platform": { "type": "string" },
+        "active": { "type": "boolean" },
+        "lastSeenAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "deviceName", "platform", "active", "lastSeenAt", "createdAt", "updatedAt"]
+    },
+    "AuditLogEntry": {
+      "title": "AuditLogEntry",
+      "description": "Append-only hash-chained security activity log entry.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "eventType": { "type": "string" },
+        "summary": { "type": "string" },
+        "prevHash": { "type": "string" },
+        "entryHash": { "type": "string" },
+        "seq": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "eventType", "summary", "prevHash", "entryHash", "seq", "createdAt"]
+    },
+    "AdminRole": {
+      "title": "AdminRole",
+      "description": "Server-managed administrator grant document (client read-self only, zero client writes).",
+      "type": "object",
+      "properties": {
+        "grantedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["grantedAt"]
+    },
+    "WorkspaceSummary": {
+      "title": "WorkspaceSummary",
+      "description": "Precomputed materialized view of room counts, area, budget, and saved ideas.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "activeCount": { "type": "integer" },
+        "archivedCount": { "type": "integer" },
+        "favoriteCount": { "type": "integer" },
+        "savedIdeasCount": { "type": "integer" },
+        "totalAreaSqm": { "type": "number" },
+        "totalBudgetUsd": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "activeCount", "archivedCount", "favoriteCount", "savedIdeasCount", "totalAreaSqm", "totalBudgetUsd", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminRole" },
+      "description": "Server-managed admin access gateway list."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Per-user RoomCraft studio profile and unit preference."
+    },
+    "/users/{userId}/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/RoomProject" },
+      "description": "User-authored floor plans and interactive room layout projects."
+    },
+    "/users/{userId}/saved_ideas/{ideaId}": {
+      "schema": { "$ref": "#/entities/SavedIdea" },
+      "description": "User-bookmarked interior design inspiration boards and palettes."
+    },
+    "/users/{userId}/sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/DeviceSession" },
+      "description": "Per-user logged-in devices and revocation state."
+    },
+    "/users/{userId}/audit_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLogEntry" },
+      "description": "Append-only tamper-proof SHA-256 hash-chained audit trail."
+    },
+    "/users/{userId}/meta/{docId}": {
+      "schema": { "$ref": "#/entities/WorkspaceSummary" },
+      "description": "Materialized workspace metrics view (summary doc)."
+    }
+  }
+}

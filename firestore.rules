@@ -1,0 +1,309 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidHex(hex) {
+      return hex is string && hex.size() == 7 && hex.matches('^#[0-9A-Fa-f]{6}$');
+    }
+
+    function isValidSha256(hash) {
+      return hash is string && hash.size() == 64 && hash.matches('^[0-9a-f]{64}$');
+    }
+
+    function isValidRoomType(val) {
+      return val is string && val in ['LIVING', 'BEDROOM', 'KITCHEN', 'DINING', 'OFFICE', 'STUDIO'];
+    }
+
+    function isValidStylePreset(val) {
+      return val is string && val in ['JAPANDI', 'ORGANIC_MODERN', 'SCANDINAVIAN', 'TERRACOTTA_WARM', 'MID_CENTURY'];
+    }
+
+    function isValidFloorFinish(val) {
+      return val is string && val in ['LIGHT_OAK', 'HERRINGBONE', 'TERRACOTTA_TILE', 'TRAVERTINE', 'CONCRETE', 'WALNUT'];
+    }
+
+    function isValidHeroKey(val) {
+      return val is string && val in ['STUDIO', 'LIVING', 'KITCHEN', 'BEDROOM'];
+    }
+
+    function isValidAuditEvent(val) {
+      return val is string && val in [
+        'SIGN_IN', 'SIGN_OUT', 'PROJECT_CREATED', 'PROJECT_UPDATED',
+        'PROJECT_DELETED', 'DEVICE_REVOKED', 'PREFERENCES_UPDATED',
+        'SHARE_LINK_CREATED', 'LINK_BLOCKED', 'PROJECT_ARCHIVED', 'BULK_ACTION'
+      ];
+    }
+
+    // Entity validation blueprints
+    function isValidUserProfile(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.userId == request.auth.uid &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+             data.unitSystem is string && data.unitSystem in ['METRIC', 'IMPERIAL'] &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidRoomProject(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.userId == request.auth.uid &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+             isValidRoomType(data.roomType) &&
+             isValidStylePreset(data.stylePreset) &&
+             data.widthMeters is number && data.widthMeters >= 2.0 && data.widthMeters <= 18.0 &&
+             data.lengthMeters is number && data.lengthMeters >= 2.0 && data.lengthMeters <= 18.0 &&
+             isValidFloorFinish(data.floorFinish) &&
+             isValidHex(data.wallHex) &&
+             isValidHeroKey(data.heroKey) &&
+             data.budgetEstimateUsd is int && data.budgetEstimateUsd >= 0 && data.budgetEstimateUsd <= 1000000 &&
+             data.favorite is bool &&
+             (!('archived' in data) || data.archived is bool) &&
+             (!('notes' in data) || (data.notes is string && data.notes.size() <= 2048)) &&
+             data.furniture is list && data.furniture.size() <= 40 &&
+             (data.furniture.size() == 0 || data.furniture[0] is map) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidSavedIdea(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.userId == request.auth.uid &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 80 &&
+             isValidRoomType(data.category) &&
+             data.styleTag is string && data.styleTag.size() >= 1 && data.styleTag.size() <= 40 &&
+             isValidHeroKey(data.heroKey) &&
+             data.paletteHexes is list && data.paletteHexes.size() <= 6 &&
+             (data.paletteHexes.size() == 0 || data.paletteHexes[0] is string) &&
+             (!('note' in data) || (data.note is string && data.note.size() <= 500)) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidDeviceSession(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.userId == request.auth.uid &&
+             data.deviceName is string && data.deviceName.size() >= 1 && data.deviceName.size() <= 80 &&
+             data.platform is string && data.platform.size() >= 1 && data.platform.size() <= 40 &&
+             data.active is bool &&
+             isValidTimestamp(data.lastSeenAt) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidAuditLogEntry(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.userId == request.auth.uid &&
+             isValidAuditEvent(data.eventType) &&
+             data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 200 &&
+             isValidSha256(data.prevHash) &&
+             isValidSha256(data.entryHash) &&
+             data.seq is int && data.seq >= 1 && data.seq <= 1000000 &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    function isValidWorkspaceSummary(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.userId == request.auth.uid &&
+             data.activeCount is int && data.activeCount >= 0 && data.activeCount <= 500 &&
+             data.archivedCount is int && data.archivedCount >= 0 && data.archivedCount <= 500 &&
+             data.favoriteCount is int && data.favoriteCount >= 0 && data.favoriteCount <= 500 &&
+             data.savedIdeasCount is int && data.savedIdeasCount >= 0 && data.savedIdeasCount <= 500 &&
+             data.totalAreaSqm is number && data.totalAreaSqm >= 0.0 && data.totalAreaSqm <= 50000.0 &&
+             data.totalBudgetUsd is int && data.totalBudgetUsd >= 0 && data.totalBudgetUsd <= 50000000 &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    // Server-managed admin gateway: users can only check their own doc; zero client writes
+    match /admins/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+      allow create, update, delete: if false;
+    }
+
+    // User profile & studio settings
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll(['userId', 'displayName', 'unitSystem', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'displayName', 'unitSystem', 'createdAt', 'updatedAt']) &&
+                       isValidUserProfile(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'unitSystem', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      // User-scoped room layout projects
+      match /projects/{projectId} {
+        allow get: if isOwner(userId) && isValidId(projectId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(projectId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'name', 'roomType', 'stylePreset',
+                           'widthMeters', 'lengthMeters', 'floorFinish', 'wallHex',
+                           'heroKey', 'budgetEstimateUsd', 'favorite', 'furniture',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'name', 'roomType', 'stylePreset',
+                           'widthMeters', 'lengthMeters', 'floorFinish', 'wallHex',
+                           'heroKey', 'budgetEstimateUsd', 'favorite', 'archived', 'notes',
+                           'furniture', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidRoomProject(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(projectId) &&
+                         isValidRoomProject(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'name', 'roomType', 'stylePreset',
+                           'widthMeters', 'lengthMeters', 'floorFinish', 'wallHex',
+                           'heroKey', 'budgetEstimateUsd', 'favorite', 'archived', 'notes',
+                           'furniture', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(projectId);
+      }
+
+      // User-scoped bookmarked interior ideas
+      match /saved_ideas/{ideaId} {
+        allow get: if isOwner(userId) && isValidId(ideaId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(ideaId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'title', 'category', 'styleTag',
+                           'heroKey', 'paletteHexes', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'title', 'category', 'styleTag',
+                           'heroKey', 'paletteHexes', 'note', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidSavedIdea(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(ideaId) &&
+                         isValidSavedIdea(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'title', 'category', 'styleTag', 'heroKey',
+                           'paletteHexes', 'note', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(ideaId);
+      }
+
+      // Active logged-in devices & remote revocation
+      match /sessions/{sessionId} {
+        allow get: if isOwner(userId) && isValidId(sessionId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(sessionId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'deviceName', 'platform', 'active',
+                           'lastSeenAt', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'deviceName', 'platform', 'active',
+                           'lastSeenAt', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidDeviceSession(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(sessionId) &&
+                         isValidDeviceSession(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'deviceName', 'platform', 'active', 'lastSeenAt', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(sessionId);
+      }
+
+      // Append-only, tamper-proof hash-chained audit log (NO update or delete allowed)
+      match /audit_logs/{logId} {
+        allow get: if isOwner(userId) && isValidId(logId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(logId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'eventType', 'summary', 'prevHash',
+                           'entryHash', 'seq', 'createdAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'eventType', 'summary', 'prevHash',
+                           'entryHash', 'seq', 'createdAt'
+                         ]) &&
+                         isValidAuditLogEntry(incoming());
+
+        allow update, delete: if false;
+      }
+
+      // Precomputed materialized workspace summary view
+      match /meta/{docId} {
+        allow get: if isOwner(userId) && docId == 'summary';
+        allow list: if false;
+
+        allow create, update: if isOwner(userId) &&
+                                 docId == 'summary' &&
+                                 incoming().keys().hasAll([
+                                   'userId', 'activeCount', 'archivedCount', 'favoriteCount',
+                                   'savedIdeasCount', 'totalAreaSqm', 'totalBudgetUsd', 'updatedAt'
+                                 ]) &&
+                                 incoming().keys().hasOnly([
+                                   'userId', 'activeCount', 'archivedCount', 'favoriteCount',
+                                   'savedIdeasCount', 'totalAreaSqm', 'totalBudgetUsd', 'updatedAt'
+                                 ]) &&
+                                 isValidWorkspaceSummary(incoming());
+
+        allow delete: if isOwner(userId) && docId == 'summary';
+      }
+    }
+  }
+}

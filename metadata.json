@@ -1,0 +1,6 @@
+{
+  "name": "RoomCraft",
+  "description": "A home planning and interior design studio to visualize room layouts, arrange furniture on an interactive floor plan, and save design ideas.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
